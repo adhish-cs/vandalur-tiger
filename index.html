@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Find the Missing Vandalur Tiger</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#cfe8cf;--bg2:#e6f3dc;--ink:#1f3d2b;--card:#f6fbf1;--accent:#2f8f4e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#cfe8cf;--bg2:#e6f3dc;--ink:#1f3d2b;--card:#f6fbf1}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Baloo 2","Trebuchet MS",system-ui,sans-serif;color:var(--ink);background:linear-gradient(160deg,var(--bg2),var(--bg));background-color:var(--bg)}
+.screen{display:none;min-height:100%;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}
+.screen.on{display:flex}
+h1{font-size:clamp(30px,6vw,56px);margin:0;line-height:1.05;max-width:14ch}
+h2{margin:0;font-size:clamp(24px,4vw,36px)}
+#tigerFace{width:min(240px,55vw)}
+.glass{font:inherit;font-weight:800;font-size:22px;color:#12351f;padding:16px 56px;border-radius:999px;cursor:pointer;border:1.5px solid rgba(255,255,255,.7);background:rgba(60,170,90,.38);backdrop-filter:blur(10px) saturate(1.3);-webkit-backdrop-filter:blur(10px) saturate(1.3);box-shadow:0 8px 24px rgba(30,100,50,.25),inset 0 1px 0 rgba(255,255,255,.7);transition:transform .15s}
+.glass:hover{transform:scale(1.05)}
+.glass:focus-visible,.card:focus-visible{outline:3px solid #12351f;outline-offset:3px}
+.cards{display:flex;gap:20px;flex-wrap:wrap;justify-content:center}
+.card{width:min(260px,80vw);padding:22px;border-radius:28px;background:var(--card);border:3px solid #7fbf8e;cursor:pointer;font:inherit;color:var(--ink);box-shadow:0 8px 0 #7fbf8e;transition:transform .15s}
+.card:hover{transform:translateY(-4px)}
+.card svg{width:100%;height:120px}
+.card b{display:block;font-size:20px;margin-top:8px}
+.bar{display:flex;gap:16px;align-items:center;font-weight:700}
+.small{font:inherit;font-weight:700;padding:6px 16px;border-radius:999px;border:2px solid #7fbf8e;background:var(--card);color:var(--ink);cursor:pointer}
+canvas{background:#f6fbf1;border-radius:16px;border:3px solid #7fbf8e;max-width:100%;touch-action:none}
+#arena{position:relative;width:min(640px,94vw);height:300px;background:#bfe0b8;border-radius:24px;border:3px solid #7fbf8e;overflow:hidden}
+.bush{position:absolute;top:110px;width:90px;height:90px;cursor:pointer;transition:left var(--t,.5s) ease-in-out;font-size:0}
+.bush svg{width:100%;height:100%}
+#tigerFull{position:absolute;width:120px;transition:opacity .4s}
+#msg{min-height:32px;font-size:22px;font-weight:800}
+#choc{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;z-index:20;display:none;align-items:center;gap:8px;padding:8px 18px;border-radius:999px;font-weight:800;font-size:20px;color:#3b1f0e;background:rgba(255,255,255,.55);border:1.5px solid rgba(255,255,255,.8);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(30,100,50,.2)}
+#choc.pop{animation:pop .5s}
+@keyframes pop{40%{transform:scale(1.3)}}
+@media (prefers-reduced-motion:reduce){#choc.pop{animation:none}}
+</style>
+</head>
+<body>
+<div id="choc" aria-live="polite">🍫 <span id="cc">0</span></div>
+
+<section id="landing" class="screen on">
+  <h1>Find the Missing Vandalur Tiger</h1>
+  <svg id="tigerFace" viewBox="0 0 200 190" aria-label="Tiger face">
+    <circle cx="38" cy="38" r="24" fill="#f2a03d"/><circle cx="38" cy="40" r="12" fill="#f9d7b0"/>
+    <circle cx="162" cy="38" r="24" fill="#f2a03d"/><circle cx="162" cy="40" r="12" fill="#f9d7b0"/>
+    <ellipse cx="100" cy="104" rx="84" ry="78" fill="#f2a03d"/>
+    <path d="M100 28v26M78 32l6 22M122 32l-6 22M20 90l24 6M20 118l24-4M180 90l-24 6M180 118l-24-4" stroke="#2b1a0e" stroke-width="9" stroke-linecap="round" fill="none"/>
+    <ellipse cx="100" cy="136" rx="46" ry="34" fill="#fff4e2"/>
+    <circle cx="68" cy="90" r="10" fill="#2b1a0e"/><circle cx="132" cy="90" r="10" fill="#2b1a0e"/>
+    <circle cx="71" cy="87" r="3.5" fill="#fff"/><circle cx="135" cy="87" r="3.5" fill="#fff"/>
+    <path d="M86 116h28l-14 16z" fill="#e0707a"/>
+    <path d="M100 132v10M82 150q18 12 36 0" stroke="#2b1a0e" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+  </svg>
+  <button class="glass" id="startBtn">Start</button>
+</section>
+
+<section id="menu" class="screen">
+  <h2>Choose a game</h2>
+  <div class="cards">
+    <button class="card" id="pickMaze">
+      <svg viewBox="0 0 160 120"><path d="M10 10h140v100H10zM10 40h90M60 70h90M10 100h90" stroke="#2f8f4e" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="24" cy="24" r="8" fill="#3a7bd5"/><circle cx="136" cy="94" r="8" fill="#f2a03d"/></svg>
+      <b>Tiger Maze</b>Guide yourself to the tiger
+    </button>
+    <button class="card" id="pickBush">
+      <svg viewBox="0 0 160 120"><g fill="#2f8f4e"><circle cx="35" cy="75" r="26"/><circle cx="80" cy="70" r="30"/><circle cx="125" cy="75" r="26"/></g><circle cx="80" cy="60" r="8" fill="#f2a03d"/></svg>
+      <b>Bush Shuffle</b>Which bush hides the tiger?
+    </button>
+  </div>
+</section>
+
+<section id="maze" class="screen">
+  <div class="bar"><button class="small" data-back>Back</button><span>Use the arrow keys</span></div>
+  <canvas id="mc" width="441" height="441"></canvas>
+  <div id="mazeMsg" class="bar"></div>
+</section>
+
+<section id="bush" class="screen">
+  <div class="bar"><button class="small" data-back>Back</button><span id="lvl"></span></div>
+  <div id="arena"></div>
+  <div id="msg"></div>
+  <button class="glass" id="again" style="display:none">Try again</button>
+</section>
+
+<script>
+const $=id=>document.getElementById(id);
+let chocs=0;
+function earn(){chocs++;$('cc').textContent=chocs;const c=$('choc');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));$('choc').style.display=id==='landing'?'none':'flex';if(id!=='maze')mazeOn=false;if(id!=='bush')clearTimeout(shuffleTimer)}
+$('startBtn').onclick=()=>show('menu');
+$('pickMaze').onclick=()=>{show('maze');startMaze()};
+$('pickBush').onclick=()=>{show('bush');level=1;startBush()};
+document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>show('menu'));
+
+/* ---------- MAZE ---------- */
+let mazeOn=false,mg,N=10,px=0,py=0,CELL=44;
+function genMaze(){
+  const g=[...Array(N)].map((_,y)=>[...Array(N)].map((_,x)=>({x,y,w:[1,1,1,1],v:0})));// w: N,E,S,W
+  const st=[g[0][0]];g[0][0].v=1;
+  while(st.length){const c=st[st.length-1];
+    const nb=[[0,-1,0,2],[1,0,1,3],[0,1,2,0],[-1,0,3,1]].map(([dx,dy,a,b])=>({n:g[c.y+dy]?.[c.x+dx],a,b})).filter(o=>o.n&&!o.n.v);
+    if(!nb.length){st.pop();continue}
+    const o=nb[Math.floor(Math.random()*nb.length)];c.w[o.a]=0;o.n.w[o.b]=0;o.n.v=1;st.push(o.n)}
+  return g}
+function startMaze(){mg=genMaze();px=0;py=0;mazeOn=true;$('mazeMsg').textContent='';drawMaze()}
+function drawMaze(){
+  const c=$('mc').getContext('2d');c.clearRect(0,0,441,441);
+  c.translate(.5,.5);c.strokeStyle='#2f8f4e';c.lineWidth=4;c.lineCap='round';
+  for(const r of mg)for(const k of r){const x=k.x*CELL,y=k.y*CELL;c.beginPath();
+    if(k.w[0]){c.moveTo(x,y);c.lineTo(x+CELL,y)}
+    if(k.w[1]){c.moveTo(x+CELL,y);c.lineTo(x+CELL,y+CELL)}
+    if(k.w[2]){c.moveTo(x,y+CELL);c.lineTo(x+CELL,y+CELL)}
+    if(k.w[3]){c.moveTo(x,y);c.lineTo(x,y+CELL)}c.stroke()}
+  c.translate(-.5,-.5);c.font=CELL*.7+'px serif';c.textAlign='center';c.textBaseline='middle';
+  c.fillText('🐯',(N-1)*CELL+CELL/2,(N-1)*CELL+CELL/2+2);
+  c.fillStyle='#3a7bd5';c.beginPath();c.arc(px*CELL+CELL/2,py*CELL+CELL/2,CELL*.28,0,7);c.fill()}
+addEventListener('keydown',e=>{
+  if(!mazeOn)return;const d={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];
+  if(d===undefined)return;e.preventDefault();
+  if(mg[py][px].w[d])return;
+  px+=[0,1,0,-1][d];py+=[-1,0,1,0][d];drawMaze();
+  if(px===N-1&&py===N-1){mazeOn=false;earn();$('mazeMsg').innerHTML='You found the tiger! 🐯 You earned a chocolate 🍫 <button class="small" id="mAgain">New maze</button>';$('mAgain').onclick=startMaze}
+});
+
+/* ---------- BUSH SHUFFLE ---------- */
+let level=1,shuffleTimer,order=[],tigerIdx=0,canPick=false;
+const bushSVG='<svg viewBox="0 0 100 100"><g fill="#2f8f4e"><circle cx="30" cy="62" r="26"/><circle cx="70" cy="62" r="26"/><circle cx="50" cy="45" r="30"/></g><g fill="#4caf6c"><circle cx="40" cy="40" r="9"/><circle cx="66" cy="58" r="7"/></g></svg>';
+const tigerSVG='<svg viewBox="0 0 200 120"><ellipse cx="100" cy="70" rx="68" ry="34" fill="#f2a03d"/><circle cx="170" cy="48" r="28" fill="#f2a03d"/><circle cx="160" cy="36" r="8" fill="#f2a03d"/><circle cx="182" cy="36" r="8" fill="#f2a03d"/><circle cx="178" cy="46" r="3" fill="#2b1a0e"/><circle cx="190" cy="52" r="3" fill="#2b1a0e"/><path d="M60 40v52M90 38v64M120 38v64M146 46v44" stroke="#2b1a0e" stroke-width="7" stroke-linecap="round"/><path d="M34 70q-22-10-20-34" stroke="#f2a03d" stroke-width="10" fill="none" stroke-linecap="round"/><rect x="62" y="96" width="14" height="20" rx="6" fill="#e48e2c"/><rect x="128" y="96" width="14" height="20" rx="6" fill="#e48e2c"/></svg>';
+function nBush(){return 2+Math.ceil(level/2)}              // L1:3 L2:3 L3:4 L4:4 L5:5 ...
+// Level rule: even level = faster, odd level = one more bush at base speed
+function cfg(l){let b=3,s=.7;for(let i=2;i<=l;i++){if(i%2===0)s=Math.max(.15,s*.75);else{b++;s=.7}}return{b,s}}
+function startBush(){
+  const {b,s}=cfg(level);$('lvl').textContent='Level '+level+' · '+b+' bushes';
+  $('msg').textContent='Watch where the tiger hides…';$('again').style.display='none';canPick=false;
+  const A=$('arena');A.innerHTML='';const W=A.clientWidth,gap=W/b;
+  const x=i=>gap*i+gap/2-45;
+  order=[...Array(b).keys()];tigerIdx=Math.floor(Math.random()*b);
+  const bs=order.map(i=>{const d=document.createElement('div');d.className='bush';d.innerHTML=bushSVG;d.style.left=x(i)+'px';d.style.setProperty('--t',s+'s');d.style.zIndex=2;d.onclick=()=>pick(i);A.appendChild(d);return d});
+  const t=document.createElement('div');t.id='tigerFull';t.innerHTML=tigerSVG;t.style.left=(x(tigerIdx)-15)+'px';t.style.top='120px';t.style.zIndex=1;A.appendChild(t);
+  bs.forEach(d=>d.style.opacity=.35);
+  setTimeout(()=>{bs.forEach(d=>d.style.opacity=1);t.style.opacity=0;
+    let n=0,total=6+level*2;
+    const slotOf=[...order]; // slotOf[bushIndex]=slot
+    (function go(){
+      if(n++>=total){canPick=true;$('msg').textContent='Which bush hides the tiger?';return}
+      const a=Math.floor(Math.random()*b);let c=Math.floor(Math.random()*b);if(c===a)c=(a+1)%b;
+      [slotOf[a],slotOf[c]]=[slotOf[c],slotOf[a]];
+      bs.forEach((d,i)=>d.style.left=x(slotOf[i])+'px');
+      shuffleTimer=setTimeout(go,s*1000+60)})();
+    window._bs=bs;window._t=t;
+  },1600);
+}
+function pick(i){
+  if(!canPick)return;canPick=false;
+  const t=window._t;
+  if(i===tigerIdx){
+    t.style.left=parseFloat(window._bs[i].style.left)-15+'px';t.style.opacity=1;window._bs[i].style.opacity=.3;
+    earn();$('msg').textContent='Found him! 🐯 You earned a chocolate 🍫 Get ready for level '+(level+1);
+    level++;setTimeout(startBush,1800);
+  }else{
+    const real=window._bs[tigerIdx];t.style.left=parseFloat(real.style.left)-15+'px';t.style.opacity=1;real.style.opacity=.3;
+    $('msg').textContent='The tiger escaped! Try again! 🐾';$('again').style.display='';
+    $('again').onclick=startBush;
+  }
+}
+</script>
+</body>
+</html>
